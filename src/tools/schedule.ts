@@ -49,7 +49,7 @@ const schedulePatchOperation = z.discriminatedUnion("op", [
 
 /**
  * Register the schedule entry tools (search, list types and statuses, create,
- * and JSON Patch update) on the MCP server. There is deliberately no delete tool.
+ * JSON Patch update and delete) on the MCP server.
  *
  * @param server MCP server to register tools on.
  * @param client ConnectWise Manage client used by the tools.
@@ -256,7 +256,7 @@ export function registerScheduleTools(server: McpServer, client: CwManageClient)
 
   server.tool(
     "cw_update_schedule_entry",
-    "Update an existing schedule entry using JSON Patch operations. Use this to move a booking, change its status, or mark it done. There is deliberately no delete tool: removing booked time stays a manual action in ConnectWise. " +
+    "Update an existing schedule entry using JSON Patch operations. Use this to move a booking, change its status, or mark it done. To remove a booking, use cw_delete_schedule_entry. " +
       UTC_NOTE,
     {
       id: z.number().describe("Schedule entry ID"),
@@ -266,6 +266,19 @@ export function registerScheduleTools(server: McpServer, client: CwManageClient)
     async ({ id, operations }) => {
       const result = await client.patch(`/schedule/entries/${id}`, operations);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.tool(
+    "cw_delete_schedule_entry",
+    "Permanently delete a schedule entry (Manage DELETE /schedule/entries/{id}). Prefer marking an entry done with cw_update_schedule_entry; delete only a booking that should never have existed. Deleting the row that carries ownerFlag clears the ticket owner. Confirm the exact entry id with cw_search_schedule_entries first.",
+    {
+      id: z.number().int().positive().describe("Schedule entry ID"),
+    },
+    DESTRUCTIVE_WRITE,
+    async ({ id }) => {
+      await client.delete(`/schedule/entries/${id}`);
+      return { content: [{ type: "text", text: JSON.stringify({ id, deleted: true }, null, 2) }] };
     },
   );
 }

@@ -145,7 +145,7 @@ async function listTools(): Promise<ListedTool[]> {
 describe("MCP tool annotations", () => {
   it("advertises an explicit readOnlyHint on every registered tool", async () => {
     const tools = await listTools();
-    expect(tools.length).toBe(89);
+    expect(tools.length).toBe(92);
 
     const missing = tools.filter((tool) => typeof tool.annotations?.readOnlyHint !== "boolean");
     expect(missing.map((tool) => tool.name)).toEqual([]);
