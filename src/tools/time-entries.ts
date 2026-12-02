@@ -502,17 +502,25 @@ export function registerTimeEntryTools(server: McpServer, client: CwManageClient
       page: z.number().optional().describe("Page number (default: 1)"),
       pageSize: z.number().optional().describe("Results per page (default: 25, max: 1000)"),
       orderBy: z.string().optional().describe("Field to order by"),
+      fields: z
+        .string()
+        .max(1000)
+        .optional()
+        .describe(
+          'Comma-separated field list to return (e.g. "id,chargeToId,timeStart,timeEnd,actualHours,hoursDeduct,workType/name,billableOption,notes")',
+        ),
     },
     READ_ONLY,
-    async ({ conditions, customFieldConditions, page, pageSize, orderBy }) => {
+    async ({ conditions, customFieldConditions, page, pageSize, orderBy, fields }) => {
       const result = await client.get("/time/entries", {
         conditions,
         customFieldConditions,
         page: page ?? 1,
         pageSize: pageSize ?? 25,
         orderBy,
+        fields,
       });
-      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
     },
   );
 
