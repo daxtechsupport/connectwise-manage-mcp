@@ -194,6 +194,6 @@ describe("MCP tool annotations", () => {
       write: write.length,
       destructive: destructive.length,
       additive: write.length - destructive.length,
-    }).toEqual({ read: 63, write: 26, destructive: 14, additive: 12 });
+    }).toEqual({ read: 63, write: 29, destructive: 17, additive: 12 });
   });
 });
