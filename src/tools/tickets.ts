@@ -234,6 +234,30 @@ export function registerTicketTools(server: McpServer, client: CwManageClient) {
   );
 
   server.tool(
+    "cw_delete_ticket",
+    "Permanently delete a service ticket (Manage DELETE /service/tickets/{id}), with its notes. Only for duplicate or mistaken tickets; close anything with real history instead. Refuses when the ticket has any time entries, so billed or payroll time is never removed. Confirm the exact ticket (number, company, summary) with cw_search_tickets first.",
+    {
+      id: z.number().int().positive().describe("Service ticket ID"),
+    },
+    DESTRUCTIVE_WRITE,
+    async ({ id }) => {
+      const time = await client.get<unknown[]>("/time/entries", {
+        conditions: `chargeToType="ServiceTicket" and chargeToId=${id}`,
+        fields: "id",
+        pageSize: 1,
+      });
+      if (Array.isArray(time) && time.length > 0) {
+        return {
+          content: [{ type: "text", text: `Ticket ${id} has time entries; not deleted. Close it instead, or move the time first.` }],
+          isError: true,
+        };
+      }
+      await client.delete(`/service/tickets/${id}`);
+      return { content: [{ type: "text", text: JSON.stringify({ id, deleted: true }, null, 2) }] };
+    },
+  );
+
+  server.tool(
     "cw_bundle_tickets",
     "WRITE. Bundle service tickets by attaching child tickets to a parent ticket in a single call to Manage's attachChildren endpoint (POST /service/tickets/{parentTicketId}/attachChildren). Manage applies its own bundling rules (for example, a parent cannot itself be a child). A rejection is returned as the error with isError set; the per-child outcome of a rejected request is not reported, so check the affected tickets with cw_get_ticket before retrying. A child that is already bundled under a different parent is moved to the new parent. This attaches children only; it does not merge ticket contents and does not detach children.",
     {

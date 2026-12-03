@@ -9,7 +9,7 @@ Maintainer notes for `daxtechsupport/connectwise-manage-mcp`, branch `daxtech`. 
 
 ## Repo layout
 - `origin` = the fork, `upstream` = WYRE-AI. Hermes server `connectwise` runs `dist/index.js` over stdio.
-- The fork adds: time-entry placement/deduct/billable on create, `cw_update_project_ticket`, `cw_update_ticket_note`, `cw_delete_schedule_entry`, and `fields=` plus compact JSON on time and schedule search.
+- The fork adds: time-entry placement/deduct/billable on create, `cw_update_project_ticket`, `cw_update_ticket_note`, `cw_delete_schedule_entry`, `cw_delete_ticket` (refuses tickets with time entries), and `fields=` plus compact JSON on time and schedule search.
 - On Windows with native Git, clone using a relative destination from the parent folder.
 
 ## Update from upstream
@@ -26,5 +26,5 @@ Maintainer notes for `daxtechsupport/connectwise-manage-mcp`, branch `daxtech`. 
 - Live write proofs go on the current General Time ticket, or 173667 (internal "Claude Skill Training", Daniel is the contact), and are deleted or reverted afterward.
 
 ## Hermes allowlist
-- Keep `mcp_servers.connectwise.tools.include` explicit. `cw_delete_time_entry` stays out. Preserve existing entries when changing it; allowlist changes ship to the team only through the skill publish step.
+- Keep `mcp_servers.connectwise.tools.include` explicit. `cw_delete_time_entry` stays out. `cw_delete_ticket` is on the maintainer's allowlist only until it is proven in daily use; then add it to the team allowlist in a publish. Preserve existing entries when changing it; allowlist changes ship to the team only through the skill publish step.
 - `hermes mcp test connectwise` verifies transport and discovery, not permissions or Desktop visibility. After an allowlist change, restart the Desktop gateway, then verify discovery and a scoped read in Desktop before relying on the tools.

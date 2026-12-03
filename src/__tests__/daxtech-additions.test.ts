@@ -94,4 +94,23 @@ describe("new write tools", () => {
     expect(del).toHaveBeenCalledWith("/schedule/entries/42");
     expect(JSON.parse(result.content[0].text)).toEqual({ id: 42, deleted: true });
   });
+
+  it("cw_delete_ticket deletes a ticket with no time entries", async () => {
+    const get = vi.fn().mockResolvedValue([]);
+    const del = vi.fn().mockResolvedValue(undefined);
+    const tools = capture(registerTicketTools, { get, delete: del } as Partial<CwManageClient>);
+    const result = (await tools.get("cw_delete_ticket")!({ id: 77 })) as { content: { text: string }[] };
+    expect(get).toHaveBeenCalledWith("/time/entries", expect.objectContaining({ conditions: 'chargeToType="ServiceTicket" and chargeToId=77' }));
+    expect(del).toHaveBeenCalledWith("/service/tickets/77");
+    expect(JSON.parse(result.content[0].text)).toEqual({ id: 77, deleted: true });
+  });
+
+  it("cw_delete_ticket refuses when time entries exist", async () => {
+    const get = vi.fn().mockResolvedValue([{ id: 1 }]);
+    const del = vi.fn();
+    const tools = capture(registerTicketTools, { get, delete: del } as Partial<CwManageClient>);
+    const result = (await tools.get("cw_delete_ticket")!({ id: 78 })) as { isError?: boolean };
+    expect(result.isError).toBe(true);
+    expect(del).not.toHaveBeenCalled();
+  });
 });
