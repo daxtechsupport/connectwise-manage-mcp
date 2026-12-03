@@ -14,7 +14,7 @@ for (const line of readFileSync(`${hermesHome}/.env`, "utf8").split(/\r?\n/)) {
 }
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [fileURLToPath(new URL("../dist/index.js", import.meta.url))],
+  args: [process.env.MCP_ENTRY ?? fileURLToPath(new URL("../dist/index.js", import.meta.url))],
   env,
   stderr: "ignore",
 });
